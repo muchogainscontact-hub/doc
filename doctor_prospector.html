@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAFE Media — Doctor Prospector</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090e;--surface:#111118;--surface2:#191924;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --accent:#c8f045;--blue:#5b8cff;--red:#ff6b6b;--orange:#ff9f43;
+  --text:#e4e4f0;--muted:#8888a8;--green:#00b894;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;font-size:13px;min-height:100vh;padding:24px 20px}
+h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.sub{font-size:11px;color:var(--muted);margin-bottom:20px}
+
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:20px;margin-bottom:16px}
+.card-blue{background:rgba(91,140,255,.05);border:1px solid rgba(91,140,255,.25);border-radius:12px;padding:18px;margin-bottom:16px}
+.card-blue h3{font-family:'Syne',sans-serif;font-size:13px;color:var(--blue);margin-bottom:8px}
+.card-blue p{font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:10px}
+.card-blue a{color:var(--blue)}
+
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px}
+label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+input,select{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:10px 12px;border-radius:8px;outline:none;width:100%}
+input:focus,select:focus{border-color:var(--accent)}
+
+.btn{background:var(--accent);color:#09090e;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;padding:11px 24px;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;align-self:flex-end}
+.btn:hover{opacity:.9}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-blue{background:var(--blue);color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;padding:10px 18px;border:none;border-radius:7px;cursor:pointer}
+.btn-sm{background:transparent;border:1px solid var(--border2);color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;padding:7px 14px;border-radius:6px;cursor:pointer}
+.btn-sm:hover{color:var(--text);border-color:var(--border2)}
+
+.api-row{display:flex;gap:8px}
+.api-row input{flex:1}
+.api-note{font-size:10px;margin-top:6px}
+.api-note.ok{color:var(--green)}
+.api-note.warn{color:var(--orange)}
+
+.status{font-size:11px;color:var(--muted);margin-top:8px;min-height:16px;line-height:1.7}
+.status.loading{color:var(--accent)}
+.status.err{color:var(--red)}
+
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:70px}
+.stat .v{font-family:'Syne',sans-serif;font-size:20px;font-weight:800}
+.stat .l{font-size:10px;color:var(--muted);margin-top:2px}
+
+.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.ftab{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:6px 13px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.ftab.on{color:var(--accent);border-color:rgba(200,240,69,.4);background:rgba(200,240,69,.08)}
+.tright{display:flex;gap:8px}
+
+.results{display:flex;flex-direction:column;gap:10px}
+.dc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.dc.no-web{border-left:3px solid var(--red)}
+.dc.has-web{border-left:3px solid var(--green)}
+.dc.checking{border-left:3px solid var(--orange)}
+.dc.unknown{border-left:3px solid rgba(255,255,255,.1)}
+
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dname{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:2px}
+.dspec{font-size:11px;color:var(--muted)}
+.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.b-no{background:rgba(255,107,107,.15);color:var(--red);border:1px solid rgba(255,107,107,.3)}
+.b-yes{background:rgba(0,184,148,.12);color:var(--green);border:1px solid rgba(0,184,148,.3)}
+.b-chk{background:rgba(255,159,67,.1);color:var(--orange);border:1px solid rgba(255,159,67,.3)}
+.b-unk{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:10px;color:var(--muted);background:var(--surface2);border-radius:4px;padding:3px 8px}
+.pill.a{color:var(--text)}
+.pill.p{color:var(--blue)}
+
+.wline{font-size:11px;color:var(--blue);margin-top:7px}
+.wline a{color:var(--blue);text-decoration:none}
+.wline a:hover{text-decoration:underline}
+.wnote{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ab{font-size:10px;font-family:'DM Mono',monospace;padding:5px 11px;border-radius:5px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--muted);text-decoration:none;display:inline-block;line-height:1.4}
+.ab:hover{color:var(--text)}
+.ab.ac{background:rgba(200,240,69,.1);color:var(--accent);border-color:rgba(200,240,69,.3)}
+.ab.gr{background:rgba(0,184,148,.08);color:var(--green);border-color:rgba(0,184,148,.25)}
+
+.pager{display:flex;align-items:center;gap:10px;margin-top:20px;justify-content:center}
+.pb{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:8px 18px;border-radius:7px;cursor:pointer}
+.pb:disabled{opacity:.3;cursor:not-allowed}
+.pi{font-size:11px;color:var(--muted)}
+
+.empty{text-align:center;padding:48px;color:var(--muted)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(200,240,69,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
+
+@media(max-width:580px){
+  .dtop{flex-direction:column}
+  body{padding:14px 12px}
+  h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<h1>🏥 Doctor Prospector</h1>
+<div class="sub">Federal NPI Registry · AI website detection · Export no-website leads</div>
+
+<!-- API KEY -->
+<div class="card-blue">
+  <h3>🔑 Anthropic API Key — powers AI website detection</h3>
+  <p>Add your API key to enable Claude to search the web and determine if each doctor has a real website (not just a Healthgrades listing). Key stays in your browser session only. Get one free at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys.</p>
+  <div class="api-row">
+    <input type="password" id="keyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+    <button class="btn-blue" onclick="saveKey()">Save</button>
+  </div>
+  <div class="api-note warn" id="keyNote">⚠ No key — website detection disabled</div>
+</div>
+
+<!-- SEARCH -->
+<div class="card">
+  <div class="row">
+    <div class="field" style="flex:2;min-width:140px">
+      <label>City</label>
+      <input type="text" id="city" placeholder="e.g. Woodbridge" value="Woodbridge">
+    </div>
+    <div class="field" style="min-width:90px">
+      <label>State</label>
+      <select id="state">
+        <option value="VA" selected>VA</option><option value="MD">MD</option><option value="DC">DC</option>
+        <option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option><option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option><option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option><option value="ID">ID</option><option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option><option value="KS">KS</option><option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option><option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option><option value="MS">MS</option><option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option><option value="NV">NV</option><option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option><option value="NY">NY</option><option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option><option value="OK">OK</option><option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option><option value="SC">SC</option><option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option><option value="UT">UT</option><option value="VT">VT</option><option value="WA">WA</option><option value="WV">WV</option><option value="WI">WI</option><option value="WY">WY</option>
+      </select>
+    </div>
+    <div class="field" style="flex:2;min-width:140px">
+      <label>Specialty</label>
+      <select id="spec">
+        <option value="">All Providers</option>
+        <option value="Family Medicine">Family Medicine</option>
+        <option value="Internal Medicine">Internal Medicine</option>
+        <option value="Pediatrics">Pediatrics</option>
+        <option value="Dentist">Dentist</option>
+        <option value="Orthodontist">Orthodontist</option>
+        <option value="Dermatology">Dermatology</option>
+        <option value="Cardiology">Cardiology</option>
+        <option value="Orthopedic Surgery">Orthopedic Surgery</option>
+        <option value="Obstetrics &amp; Gynecology">OB/GYN</option>
+        <option value="Psychiatry">Psychiatry</option>
+        <option value="Ophthalmology">Ophthalmology</option>
+        <option value="Neurology">Neurology</option>
+        <option value="Gastroenterology">Gastroenterology</option>
+        <option value="Urology">Urology</option>
+        <option value="Chiropractic">Chiropractic</option>
+        <option value="Physical Therapy">Physical Therapy</option>
+        <option value="Optometry">Optometry</option>
+        <option value="Podiatry">Podiatry</option>
+        <option value="Psychology">Psychology</option>
+      </select>
+    </div>
+    <div class="field" style="min-width:80px">
+      <label>Limit</label>
+      <select id="lim">
+        <option value="25">25</option>
+        <option value="50" selected>50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+    <button class="btn" onclick="doSearch()" id="searchBtn">Search</button>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="resultsWrap" style="display:none">
+  <div class="stats" id="statsBar"></div>
+  <div class="toolbar">
+    <div class="filters">
+      <div class="ftab on" onclick="setF('all',this)">All</div>
+      <div class="ftab" onclick="setF('noweb',this)">🔴 No Website</div>
+      <div class="ftab" onclick="setF('hasweb',this)">🟢 Has Website</div>
+      <div class="ftab" onclick="setF('unknown',this)">⚪ Unchecked</div>
+    </div>
+    <div class="tright">
+      <button class="btn-sm" onclick="checkAll()">🤖 AI Check All</button>
+      <button class="btn-sm" onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>
+  <div class="results" id="list"></div>
+  <div class="pager" id="pager" style="display:none">
+    <button class="pb" onclick="prevP()" id="prevBtn">← Prev</button>
+    <span class="pi" id="pageInfo"></span>
+    <button class="pb" onclick="nextP()" id="nextBtn">Next →</button>
+  </div>
+</div>
+<div class="empty" id="emptyMsg" style="display:none">
+  <div style="font-size:36px;margin-bottom:10px">🔍</div>
+  No results found. Try a different city or specialty.
+</div>
+
+<script>
+let docs = [], activeF = 'all', page = 1;
+const PER = 20;
+const PROXY = 'https://corsproxy.io/?url=';
+
+// ── KEY ──────────────────────────────────────────────────────────────────
+function saveKey() {
+  const k = document.getElementById('keyInput').value.trim();
+  if (!k.startsWith('sk-ant-')) {
+    showKeyNote('✗ Invalid format. Should start with sk-ant-', false);
+    return;
+  }
+  sessionStorage.setItem('ak', k);
+  document.getElementById('keyInput').value = '';
+  showKeyNote('✓ Key saved for this session', true);
+}
+function getKey() { return sessionStorage.getItem('ak') || ''; }
+function showKeyNote(msg, ok) {
+  const el = document.getElementById('keyNote');
+  el.textContent = msg;
+  el.className = 'api-note ' + (ok ? 'ok' : 'warn');
+}
+if (getKey()) showKeyNote('✓ API key active', true);
+
+// ── SEARCH ────────────────────────────────────────────────────────────────
+async function doSearch() {
+  const city = document.getElementById('city').value.trim();
+  const state = document.getElementById('state').value;
+  const spec = document.getElementById('spec').value;
+  const lim = document.getElementById('lim').value;
+  if (!city) { setSt('Enter a city.','err'); return; }
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true; btn.textContent = 'Searching...';
+  setSt('<span class="spin"></span>Querying NPI Registry via proxy...','loading');
+  document.getElementById('resultsWrap').style.display = 'none';
+  document.getElementById('emptyMsg').style.display = 'none';
+  docs = [];
+
+  try {
+    let url = `https://npiregistry.cms.hhs.gov/api/?version=2.1&enumeration_type=NPI-1&city=${encodeURIComponent(city)}&state=${encodeURIComponent(state)}&limit=${lim}&skip=0`;
+    if (spec) url += `&taxonomy_description=${encodeURIComponent(spec)}`;
+
+    const res = await fetch(PROXY + encodeURIComponent(url));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    if (!data.results?.length) {
+      document.getElementById('emptyMsg').style.display = 'block';
+      setSt('No results found.');
+      btn.disabled = false; btn.textContent = 'Search';
+      return;
+    }
+
+    docs = data.results.map(parseDoc);
+    document.getElementById('resultsWrap').style.display = 'block';
+    renderAll(); updateStats();
+    setSt(`✓ Found ${docs.length} providers. Press "🤖 AI Check All" to detect websites.`);
+
+  } catch(e) {
+    setSt('Error: ' + e.message + ' — check your connection and try again.','err');
+  }
+  btn.disabled = false; btn.textContent = 'Search';
+}
+
+function parseDoc(r) {
+  const b = r.basic || {}, addrs = r.addresses || [], taxs = r.taxonomies || [];
+  const primary = taxs.find(t=>t.primary) || taxs[0] || {};
+  const loc = addrs.find(a=>a.address_purpose==='LOCATION') || addrs[0] || {};
+  let name = b.first_name ? `${b.first_name} ${b.last_name||''}`.trim() : (b.organization_name||'Unknown');
+  if (b.credential) name += `, ${b.credential}`;
+  return {
+    npi: r.number, name,
+    spec: primary.desc || '',
+    addr: [loc.address_1, loc.city, loc.state, loc.postal_code].filter(Boolean).join(', '),
+    phone: loc.telephone_number || '',
+    city: loc.city || '', state: loc.state || '',
+    ws: 'unknown', url: '', note: ''
+  };
+}
+
+// ── AI CHECK ──────────────────────────────────────────────────────────────
+async function checkAll() {
+  const key = getKey();
+  if (!key) { setSt('⚠ Add your Anthropic API key above first.','err'); return; }
+  const todo = docs.filter(d=>d.ws==='unknown');
+  if (!todo.length) { setSt('All providers already checked.'); return; }
+
+  setSt(`<span class="spin"></span>AI checking ${todo.length} providers in batches...`,'loading');
+
+  // Batches of 4 to stay under rate limits
+  for (let i = 0; i < todo.length; i += 4) {
+    const batch = todo.slice(i, i+4);
+    await Promise.all(batch.map(d => aiCheck(d, key)));
+    updateStats(); renderPage();
+    if (i+4 < todo.length) setSt(`<span class="spin"></span>Checked ${Math.min(i+4,todo.length)} / ${todo.length}...`,'loading');
+  }
+
+  const noweb = docs.filter(d=>d.ws==='noweb').length;
+  setSt(`✅ Done! ${noweb} providers with no website found — your leads. 🎯`);
+  updateStats(); renderPage();
+}
+
+async function aiCheck(doc, key) {
+  const idx = docs.indexOf(doc);
+  docs[idx].ws = 'checking';
+  renderCard(idx);
+
+  const prompt = `Search the web for this medical provider and determine if they have their own professional website (NOT just a listing on Healthgrades, Zocdoc, Yelp, Vitals, insurance directories, or hospital staff pages).
+
+Provider: ${doc.name}
+Specialty: ${doc.spec}
+Location: ${doc.addr}
+Phone: ${doc.phone}
+
+Respond with JSON only:
+{"hasWebsite": true or false, "url": "full URL or empty string", "note": "one sentence explanation"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err.error?.message || 'API ' + res.status);
+    }
+    const data = await res.json();
+    const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    const m = text.match(/\{[\s\S]*?\}/);
+    if (m) {
+      const j = JSON.parse(m[0]);
+      docs[idx].ws = j.hasWebsite ? 'hasweb' : 'noweb';
+      docs[idx].url = j.url || '';
+      docs[idx].note = j.note || '';
+    } else {
+      docs[idx].ws = 'unknown';
+      docs[idx].note = 'No clear result';
+    }
+  } catch(e) {
+    docs[idx].ws = 'unknown';
+    docs[idx].note = 'Error: ' + e.message;
+  }
+  renderCard(idx);
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function renderAll() { page = 1; renderPage(); }
+
+function filtered() {
+  if (activeF === 'all') return docs;
+  return docs.filter(d => d.ws === activeF);
+}
+
+function renderPage() {
+  const f = filtered(), total = f.length;
+  const start = (page-1)*PER;
+  const chunk = f.slice(start, start+PER);
+  document.getElementById('list').innerHTML = chunk.map(d => cardHTML(d, docs.indexOf(d))).join('');
+
+  const pg = document.getElementById('pager');
+  if (total > PER) {
+    pg.style.display = 'flex';
+    document.getElementById('pageInfo').textContent = `Page ${page} / ${Math.ceil(total/PER)} · ${total} shown`;
+    document.getElementById('prevBtn').disabled = page === 1;
+    document.getElementById('nextBtn').disabled = start+PER >= total;
+  } else pg.style.display = 'none';
+}
+
+function renderCard(idx) {
+  const el = document.querySelector(`[data-i="${idx}"]`);
+  if (el) el.outerHTML = cardHTML(docs[idx], idx);
+}
+
+function cardHTML(d, idx) {
+  const WS = {
+    noweb:    ['no-web',  'b-no',  '🔴 No Website'],
+    hasweb:   ['has-web', 'b-yes', '🟢 Has Website'],
+    checking: ['checking','b-chk', '🟡 Checking...'],
+    unknown:  ['unknown', 'b-unk', '⚪ Not Checked'],
+  };
+  const [cc, bc, bt] = WS[d.ws] || WS.unknown;
+  const gUrl = `https://www.google.com/search?q=${encodeURIComponent(d.name+' '+d.city+' '+d.state+' '+d.spec)}`;
+  const mUrl = `https://www.google.com/maps/search/${encodeURIComponent(d.name+' '+d.addr)}`;
+
+  return `<div class="dc ${cc}" data-i="${idx}">
+    <div class="dtop">
+      <div>
+        <div class="dname">${esc(d.name)}</div>
+        <div class="dspec">${esc(d.spec)}</div>
+      </div>
+      <span class="badge ${bc}">${bt}</span>
+    </div>
+    <div class="meta">
+      ${d.addr ? `<span class="pill a">📍 ${esc(d.addr)}</span>` : ''}
+      ${d.phone ? `<span class="pill p">📞 ${esc(d.phone)}</span>` : ''}
+      <span class="pill">NPI ${esc(d.npi)}</span>
+    </div>
+    ${d.ws==='hasweb' && d.url ? `<div class="wline">🌐 <a href="${esc(d.url)}" target="_blank">${esc(d.url)}</a></div>` : ''}
+    ${d.note ? `<div class="wnote">${esc(d.note)}</div>` : ''}
+    <div class="acts">
+      <a href="${gUrl}" target="_blank" class="ab ac">Google →</a>
+      <a href="${mUrl}" target="_blank" class="ab">📍 Maps</a>
+      ${d.phone ? `<a href="tel:${d.phone.replace(/\D/g,'')}" class="ab">📞 Call</a>` : ''}
+      ${d.ws==='noweb' ? `<button class="ab ac" onclick="pitch(${idx})">✉ Draft Pitch</button>` : ''}
+      ${d.ws!=='checking' ? `<button class="ab" onclick="recheck(${idx})">↺ Recheck</button>` : ''}
+    </div>
+  </div>`;
+}
+
+// ── PITCH ─────────────────────────────────────────────────────────────────
+function pitch(idx) {
+  const d = docs[idx];
+  const last = d.name.split(',')[0].trim().split(' ').pop();
+  const sub = `Website for Your Practice — DAFE Media`;
+  const body = `Hi Dr. ${last},
+
+I came across your practice in ${d.city} and noticed you don't currently have a website. Most patients search online before calling — a professional site can significantly increase new patient volume.
+
+At DAFE Media, we build clean, fast medical practice websites starting at $5,000, with monthly SEO and maintenance packages from $650/mo.
+
+Would you be open to a quick 15-minute call to see if we'd be a good fit?
+
+Best,
+[Your Name]
+DAFE Media`;
+  window.open(`mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`);
+}
+
+// ── RECHECK ───────────────────────────────────────────────────────────────
+async function recheck(idx) {
+  const key = getKey();
+  if (!key) { setSt('Add your API key above.','err'); return; }
+  docs[idx].ws = 'checking'; docs[idx].note = '';
+  renderCard(idx);
+  await aiCheck(docs[idx], key);
+  updateStats(); renderPage();
+}
+
+// ── STATS / FILTERS ───────────────────────────────────────────────────────
+function updateStats() {
+  const n = docs.filter(d=>d.ws==='noweb').length;
+  const y = docs.filter(d=>d.ws==='hasweb').length;
+  const pct = (n+y) > 0 ? Math.round(n/(n+y)*100) : 0;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat"><div class="v" style="color:var(--accent)">${docs.length}</div><div class="l">Found</div></div>
+    <div class="stat"><div class="v" style="color:var(--red)">${n}</div><div class="l">No Website 🎯</div></div>
+    <div class="stat"><div class="v" style="color:var(--green)">${y}</div><div class="l">Has Website</div></div>
+    <div class="stat"><div class="v" style="color:var(--blue)">${pct}%</div><div class="l">Prospect Rate</div></div>`;
+}
+
+function setF(f, el) {
+  activeF = f; page = 1;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderPage();
+}
+function prevP() { if(page>1){page--;renderPage();scrollTo(0,0);} }
+function nextP() { if(page<Math.ceil(filtered().length/PER)){page++;renderPage();scrollTo(0,0);} }
+
+// ── CSV ───────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Name','Specialty','Address','Phone','NPI','Status','Website','Notes']];
+  filtered().forEach(d=>rows.push([d.name,d.spec,d.addr,d.phone,d.npi,d.ws,d.url,d.note]));
+  const csv = rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = Object.assign(document.createElement('a'),{
+    href: URL.createObjectURL(new Blob([csv],{type:'text/csv'})),
+    download: `doctors_${document.getElementById('city').value}_${Date.now()}.csv`
+  });
+  a.click();
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function setSt(msg, cls='') {
+  const el = document.getElementById('status');
+  el.innerHTML = msg; el.className = 'status' + (cls?' '+cls:'');
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+document.getElementById('city').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+</script>
+</body>
+</html>
